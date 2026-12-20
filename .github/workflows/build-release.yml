@@ -32,6 +32,31 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover tests -v
 
+      # A v* tag must match manifest.json, so a release can't ship the wrong version
+      - name: Check tag matches manifest version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          manifest_version="$(python3 -c 'import json; print(json.load(open("src/refine/manifest.json"))["human_version"])')"
+          tag_version="${GITHUB_REF_NAME#v}"
+          if [ "$manifest_version" != "$tag_version" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match manifest.json human_version ${manifest_version}"
+            exit 1
+          fi
+
+      # Non-tag builds get the commit in their version (e.g. 0.3.2+29858d9) so Anki shows which build is installed.
+      # Only the CI checkout is changed; the source manifest stays as is.
+      - name: Stamp build version with commit
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path("src/refine/manifest.json")
+          m = json.loads(p.read_text(encoding="utf-8"))
+          m["human_version"] = f'{m["human_version"]}+{os.environ["GITHUB_SHA"][:7]}'
+          p.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
+          print("human_version:", m["human_version"])
+          PY
+
       # Writes dist/refine-<human_version>.ankiaddon and validates it (non-zero exit on problems)
       - name: Package Anki Add-on
         run: |
