@@ -1,0 +1,114 @@
+# Build the .ankiaddon on every commit and attach it to a GitHub Release.
+# No AnkiWeb publishing here on purpose.
+name: Build & Release Anki Add-on
+
+on:
+  push:
+    branches: [ "main" ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Test & build .ankiaddon
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # Unit + contract tests need no Anki install
+      - name: Unit tests
+        run: python -m unittest discover tests -v
+
+      # Writes dist/refine-<human_version>.ankiaddon and validates it (non-zero exit on problems)
+      - name: Package Anki Add-on
+        run: |
+          python3 scripts/build.py
+          # Stable-named copy so the rolling release always has the same download URL
+          cp dist/refine-*.ankiaddon dist/refine.ankiaddon
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: refine.ankiaddon
+          path: dist/*.ankiaddon
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    # Rolling "latest" pre-release on pushes to main, versioned release on v* tags; never on PRs
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: refine.ankiaddon
+          path: dist
+
+      # "latest" does not match "v*", so force-pushing it will not re-trigger this workflow
+      - name: Prepare Rolling Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          git tag -f latest HEAD
+          git push -f origin refs/tags/latest
+          short_sha="$(git rev-parse --short HEAD)"
+          full_sha="$(git rev-parse HEAD)"
+          subject="$(git log -1 --format=%s)"
+          {
+            echo "Rolling build from \`main\` commit [\`${short_sha}\`](${REPO_URL}/commit/${full_sha})."
+            echo ""
+            echo "**Latest change:** ${subject}"
+            echo ""
+            echo "Install: download \`refine.ankiaddon\`, then in Anki use **Tools ▸ Add-ons ▸ Install from file…**"
+          } > release_notes.md
+
+      # Only the stable-named file goes on the rolling release, so version bumps don't pile up old assets
+      - name: Update Rolling GitHub Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: latest
+          name: Latest (main)
+          body_path: release_notes.md
+          files: dist/refine.ankiaddon
+          overwrite_files: true
+          draft: false
+          # Pre-release keeps GitHub's "Latest" badge on the newest v* release
+          prerelease: true
+          make_latest: "false"
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Release to GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: dist/refine-*.ankiaddon
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
