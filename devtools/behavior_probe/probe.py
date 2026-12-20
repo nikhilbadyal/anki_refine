@@ -285,7 +285,7 @@ class Probe:
                 self.log_end = self.log_start + len(new.encode("utf-8", "replace"))
                 lines = new.splitlines()
                 self.r["refine_log_new_lines"] = lines[-60:]
-                bad = [l for l in lines if "ERROR" in l or "Traceback" in l or "WARNING" in l]
+                bad = [ln for ln in lines if "ERROR" in ln or "Traceback" in ln or "WARNING" in ln]
                 self.check("D.log_no_errors", not bad, bad[:10])
             except Exception:
                 self.err("log")

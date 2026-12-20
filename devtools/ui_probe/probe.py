@@ -137,6 +137,14 @@ class Probe:
         except Exception:
             self.err("version")
         self.find_refine()
+        # REFINE_UI_CONFIG='{"contrast": "high", ...}': Refine settings for this run
+        extra_cfg = os.environ.get("REFINE_UI_CONFIG")
+        if extra_cfg and self.ctx is not None:
+            try:
+                self.ctx.config.update(json.loads(extra_cfg))
+                self.r["config_override"] = json.loads(extra_cfg)
+            except Exception:
+                self.err("config_override")
         self.original_theme = mw.pm.theme()
         steps: list[tuple[str, Callable[[Next], None]]] = [("seed", self.step_seed), ("resize", self.step_resize)]
         for theme in ("light", "dark"):
@@ -147,6 +155,7 @@ class Probe:
                 (f"{theme}:reviewer_question", lambda n, t=theme: self.step_question(t, n)),
                 (f"{theme}:reviewer_answer", lambda n, t=theme: self.step_answer(t, n)),
                 (f"{theme}:back", self.step_back),
+                (f"{theme}:typed", lambda n, t=theme: self.step_typed(t, n)),
                 (f"{theme}:settings", lambda n, t=theme: self.step_settings(t, n)),
                 (f"{theme}:menu", lambda n, t=theme: self.step_menu(t, n)),
                 (f"{theme}:browser", lambda n, t=theme: self.step_browser(t, n)),
@@ -167,6 +176,13 @@ class Probe:
         steps.append(("stats", lambda n: self.step_window("stats", n)))
         steps.append(("deck_options", lambda n: self.step_window("deck_options", n)))
         steps.append(("finish", self.step_finish))
+        # REFINE_UI_STEPS=typed,reviewer: only steps whose name contains one of
+        # these (seed, resize, theme and finish always run)
+        only = [s for s in os.environ.get("REFINE_UI_STEPS", "").split(",") if s]
+        if only:
+            keep = ("seed", "resize", "theme", "finish", "back")
+            steps = [(n, f) for n, f in steps if any(k in n for k in only) or n.split(":")[-1] in keep]
+            self.r["steps_only"] = only
         self.chain(steps)
 
     def find_refine(self) -> None:
@@ -337,6 +353,61 @@ class Probe:
         self.wait_for("reviewer_did_show_answer", go, 10_000)
         mw.reviewer.bottom.web.eval('pycmd("ans")')
 
+    # Typed answer and audio button (the cards.controls layer). Seeds one
+    # "Basic (type in the answer)" note with a [sound:] tag (the file need not
+    # exist: Anki still draws the replay button), types a near miss and shows
+    # the answer. The card is never answered, so both themes see it.
+    def step_typed(self, theme: str, nxt: Next) -> None:
+        mw = _mw()
+        col = mw.col
+        out = self.r.setdefault("typed", {})
+        try:
+            did = col.decks.id_for_name("M0 Typed")
+            if not did:
+                did = col.decks.id("M0 Typed")
+                model = col.models.by_name("Basic (type in the answer)")
+                note = col.new_note(model)
+                note.fields[0] = "Capital of France? [sound:refine-probe.mp3]"
+                note.fields[1] = "Paris"
+                col.add_note(note, did)
+            col.decks.select(did)
+        except Exception:
+            self.err("typed:seed")
+            nxt()
+            return
+
+        def done() -> None:
+            parent = col.decks.id_for_name("M0 Probe")
+            if parent:
+                col.decks.select(parent)
+            self.wait_for("deck_browser_did_render", nxt, 10_000)
+            mw.moveToState("deckBrowser")
+
+        def on_answer() -> None:
+            mw.web.grab().save(str(self.out / f"{theme}_typed_answer.png"), "PNG")
+            js = ("(function(){var c=document.querySelector('code#typeans');"
+                  "var g=document.querySelector('.typeGood');"
+                  "return JSON.stringify({html:document.documentElement.className,"
+                  "code: c ? getComputedStyle(c).borderRadius : null,"
+                  "good: g ? getComputedStyle(g).backgroundColor : null});})()")
+            mw.web.evalWithCallback(js, lambda v: (out.__setitem__(theme + "_answer", v), done()))
+
+        def on_question() -> None:
+            def typed(_: Any) -> None:
+                mw.web.grab().save(str(self.out / f"{theme}_typed_question.png"), "PNG")
+                self.wait_for("reviewer_did_show_answer", on_answer, 10_000)
+                mw.reviewer.bottom.web.eval('pycmd("ans")')
+
+            mw.web.evalWithCallback(
+                "(function(){var i=document.getElementById('typeans');if(i){i.value='Pariss';i.focus();}"
+                "var b=document.querySelector('.replay-button svg circle');"
+                "return JSON.stringify({input: !!i, circle: b ? getComputedStyle(b).fill : null});})()",
+                lambda v: (out.__setitem__(theme + "_question", v), self.later(400, lambda: typed(v))),
+            )
+
+        self.wait_for("reviewer_did_show_question", on_question, 10_000)
+        mw.moveToState("review")
+
     # Opt-in card layer: furigana hidden on the question, shown on the answer.
     def step_cards(self, nxt: Next) -> None:
         mw = _mw()
@@ -478,8 +549,6 @@ class Probe:
 
     # Separate SvelteKit windows: Statistics and Deck Options.
     def step_window(self, which: str, nxt: Next) -> None:
-        import aqt
-
         mw = _mw()
         theme = "dark" if mw.pm.theme() == 2 else "light"
         name = f"{theme}_{which}"
@@ -724,8 +793,6 @@ class Probe:
         if self.ctx is None:
             nxt()
             return
-        paint_js = ("new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(function(){r(1)})})})"
-                    ".then(function(){return 1})")
         res_js = ("JSON.stringify((function(){var n=performance.getEntriesByType('navigation')[0]||{};"
                   "var rs=performance.getEntriesByType('resource');"
                   "return {dcl:Math.round(n.domContentLoadedEventEnd||0),load:Math.round(n.loadEventEnd||0),"
@@ -777,7 +844,6 @@ class Probe:
 
             getattr(gui_hooks, hook).append(on_hook)
             if target == "overview":
-                did = mw.col.decks.get_current_id()
                 mw.moveToState("overview")
             else:
                 mw.moveToState("deckBrowser")

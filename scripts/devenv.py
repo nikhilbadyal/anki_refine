@@ -60,6 +60,11 @@ def _targets() -> dict[str, Target]:
     venv = ROOT / ".venv"
     items = [
         Target(
+            "26.11-pypi",
+            [str(venv / "anki-26.11" / scripts / exe)],
+            "aqt[qt]==26.11 from PyPI (PyQt6 6.11.0 / WebEngine 6.11.2)",
+        ),
+        Target(
             "26.09.3-installed",
             [str(local / "Programs" / "Anki" / "anki.exe")],
             "the Anki build users actually run (official installer)",
@@ -159,7 +164,12 @@ def _seed_python(target: Target) -> Path:
     scripts = "Scripts" if IS_WIN else "bin"
     exe = "python.exe" if IS_WIN else "python"
     # the installer build has no standalone interpreter; use the same-version venv
-    venv = "anki-25.9.5" if target.name.startswith("25.09") else "anki-26.9.3"
+    if target.name.startswith("25.09"):
+        venv = "anki-25.9.5"
+    elif target.name.startswith("26.11"):
+        venv = "anki-26.11"
+    else:
+        venv = "anki-26.9.3"
     return ROOT / ".venv" / venv / scripts / exe
 
 
@@ -459,7 +469,7 @@ def verify_report(target: Target) -> None:
 # Anki's own "aqt[qt]" extra pins the exact PyQt/QtWebEngine of each release.
 # Note: the add-on docs' "aqt[qt6]" names no such extra; pip then silently
 # installs the newest PyQt6 instead of the release's pinned one.
-VENVS = {"anki-25.9.5": "aqt[qt]==25.9.5", "anki-26.9.3": "aqt[qt]==26.9.3"}
+VENVS = {"anki-25.9.5": "aqt[qt]==25.9.5", "anki-26.9.3": "aqt[qt]==26.9.3", "anki-26.11": "aqt[qt]==26.11"}
 
 
 def venvs(python: str) -> None:
@@ -599,7 +609,6 @@ def report() -> Path:
             if len(invs) < 2:
                 lines.append(f"- `{screen}`: missing in some targets ({', '.join(invs) or 'none'})")
                 continue
-            keys = list(invs)
             sets = {
                 k: {f".{c}" for c in i.classes()} | {f"#{x}" for x in i.ids()} | {f"[{a}]" for a in i.data_attrs()}
                 for k, i in invs.items()

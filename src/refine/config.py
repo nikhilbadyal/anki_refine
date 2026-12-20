@@ -7,6 +7,7 @@ import logging
 from typing import Any, Callable, Dict, FrozenSet, List, Mapping, Optional
 
 from .theme.palettes import ACCENTS
+from .theme.tokens import CONTRASTS, clean_font, is_custom_accent
 
 SCHEMA_VERSION = 1
 ACCENT_IDS = tuple(ACCENTS.keys())
@@ -15,7 +16,7 @@ SURFACE_IDS = ("toolbar", "deck_browser", "overview", "reviewer", "qt_chrome", "
 
 HOME_IDS = ("hero", "today", "activity", "forecast", "progress", "leeches")
 # opt-in card-content layer; off by default because it touches card rendering
-CARD_IDS = ("japanese", "furigana_hover")
+CARD_IDS = ("japanese", "furigana_hover", "controls", "typography")
 MAX_DAILY_GOAL = 5000
 # what a click on a deck name in the home screen does
 DECK_CLICK = ("select", "overview")
@@ -25,8 +26,13 @@ MOTION = ("smooth", "reduced")
 DEFAULTS: Dict[str, Any] = {
     "schema_version": 1,
     "enabled": True,
+    # one of ACCENT_IDS, or a custom colour as "#RRGGBB"
     "accent": "jade",
     "density": "comfortable",
+    # "standard" or "high" (AAA text, solid borders)
+    "contrast": "standard",
+    # interface font: "" = Refine's, "system", or an installed family name
+    "font": "",
     "surfaces": {s: True for s in SURFACE_IDS},
     # Show all four buttons (Again, Hard, Good, Easy) by default to match stock Anki;
     # users can opt in to two-button mode (Again/Good) in settings.
@@ -58,6 +64,12 @@ def normalize(raw: Optional[Mapping]) -> Dict[str, Any]:
             out["enabled"] = raw["enabled"]
         if isinstance(raw.get("accent"), str) and raw["accent"] in ACCENT_IDS:
             out["accent"] = raw["accent"]
+        elif is_custom_accent(raw.get("accent")):
+            out["accent"] = raw["accent"].upper()
+        if raw.get("contrast") in CONTRASTS:
+            out["contrast"] = raw["contrast"]
+        if isinstance(raw.get("font"), str):
+            out["font"] = clean_font(raw["font"])
         if isinstance(raw.get("density"), str) and raw["density"] in DENSITIES:
             out["density"] = raw["density"]
         surfaces = raw.get("surfaces")

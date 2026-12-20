@@ -10,7 +10,8 @@ from refine.home import DAY, HomeStats, Totals  # noqa: E402
 
 
 def node(new=0, learn=0, review=0, children=(), deck_id=1, name="d"):
-    return NS(new_count=new, learn_count=learn, review_count=review, children=list(children), deck_id=deck_id, name=name)
+    return NS(new_count=new, learn_count=learn, review_count=review,
+              children=list(children), deck_id=deck_id, name=name)
 
 
 class FakeDB:

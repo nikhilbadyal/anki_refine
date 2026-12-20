@@ -433,7 +433,8 @@ def today_html(s: HomeStats, t: Totals, goal: int = 0) -> str:
             note = f"Clearing today’s cards leaves ≈ {fmt_int(tomorrow)} for tomorrow."
     return (
         f'<div class="rf-big"><span class="rf-big-num">{fmt_int(s.today_cards)}</span>'
-        f'<span class="rf-muted">card{"s" if s.today_cards != 1 else ""} studied · {fmt_duration(s.today_ms)}</span></div>'
+        f'<span class="rf-muted">card{"s" if s.today_cards != 1 else ""} studied · '
+        f'{fmt_duration(s.today_ms)}</span></div>'
         f'<div class="rf-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{pct}">'
         f'<div style="width:{pct}%"></div></div>'
         f'<div class="rf-faint rf-small">{note}</div>'
@@ -551,7 +552,8 @@ def session_summary_html(s: HomeStats) -> str:
     own review log; no badges, no fireworks."""
     if not s.today_cards:
         return ""
-    parts = [f"<b>{fmt_int(s.today_cards)}</b> card{'s' if s.today_cards != 1 else ''} in <b>{fmt_duration(s.today_ms)}</b>"]
+    plural = "s" if s.today_cards != 1 else ""
+    parts = [f"<b>{fmt_int(s.today_cards)}</b> card{plural} in <b>{fmt_duration(s.today_ms)}</b>"]
     if s.today_reviews >= 5:
         parts.append(f"<b>{round(100 * s.today_passed / s.today_reviews)}%</b> of reviews correct")
     sentence = "Today: " + ", ".join(parts) + "."

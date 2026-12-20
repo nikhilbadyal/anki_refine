@@ -17,11 +17,21 @@ _ICONS = {
     "add": '<path d="M8 3v10M3 8h10"/>',
     "browse": '<circle cx="7" cy="7" r="4"/><path d="m10 10 3 3"/>',
     "stats": '<path d="M3 13V8M8 13V3M13 13V6"/>',
-    "options": '<path d="M3 5h6M11 5h2M3 11h2M7 11h6"/><circle cx="10" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/>',
+    "options": (
+        '<path d="M3 5h6M11 5h2M3 11h2M7 11h6"/>'
+        '<circle cx="10" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/>'
+    ),
     "sync": '<path d="M13 6.5A5 5 0 0 0 4 5M3 9.5A5 5 0 0 0 12 11"/><path d="M4 2.5V5h2.5M12 13.5V11H9.5"/>',
     "moon": '<path d="M13 9.5A5.5 5.5 0 1 1 6.5 3a4.5 4.5 0 0 0 6.5 6.5Z"/>',
-    "sun": '<circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/>',
-    "addon": '<rect x="3" y="3" width="4" height="4" rx="1"/><rect x="9" y="3" width="4" height="4" rx="1"/><rect x="3" y="9" width="4" height="4" rx="1"/><rect x="9" y="9" width="4" height="4" rx="1"/>',
+    "sun": (
+        '<circle cx="8" cy="8" r="2.75"/>'
+        '<path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06'
+        'M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/>'
+    ),
+    "addon": (
+        '<rect x="3" y="3" width="4" height="4" rx="1"/><rect x="9" y="3" width="4" height="4" rx="1"/>'
+        '<rect x="3" y="9" width="4" height="4" rx="1"/><rect x="9" y="9" width="4" height="4" rx="1"/>'
+    ),
 }
 
 
@@ -78,7 +88,8 @@ def sidebar_html(active: str, profile: str, extras: list[tuple[str, str]]) -> st
         key = f'<kbd class="rf-key">{n.key}</kbd>' if n.key else ""
         items.append(
             f'<button class="rf-nav-item" type="button"{cur} onclick="{_cmd("go:" + n.id)}" '
-            f'title="{html.escape(n.label)}">{icon(n.id)}<span class="rf-nav-label">{html.escape(n.label)}</span>{key}</button>'
+            f'title="{html.escape(n.label)}">{icon(n.id)}'
+            f'<span class="rf-nav-label">{html.escape(n.label)}</span>{key}</button>'
         )
     extra = ""
     if extras:
@@ -93,7 +104,8 @@ def sidebar_html(active: str, profile: str, extras: list[tuple[str, str]]) -> st
     return (
         '<nav class="rf-shell" aria-label="Main">'
         f'<div class="rf-brand"><div class="rf-brand-mark" aria-hidden="true">{initial}</div>'
-        f'<div class="rf-brand-text"><span class="rf-brand-name" title="Profile">{html.escape(profile or "Anki")}</span>'
+        '<div class="rf-brand-text">'
+        f'<span class="rf-brand-name" title="Profile">{html.escape(profile or "Anki")}</span>'
         f'<span class="rf-brand-profile">Anki</span></div>'
         f'<span class="rf-brand-initial" aria-hidden="true">{initial}</span></div>'
         f'<div class="rf-nav">{"".join(items)}</div>'

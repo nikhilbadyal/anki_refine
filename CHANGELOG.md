@@ -2,6 +2,26 @@
 
 All notable changes to Refine are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/) (0.x = beta).
 
+## [0.4.0] - 2026-12-20
+
+### Added
+- **Anki 26.11 support.** Tested with Anki 26.11; earlier versions of Refine stop at 26.09.3.
+- **Any accent colour**: the "+" swatch in Settings opens a colour picker. If text on or around the colour would be hard to read in light or dark mode, Refine adjusts it for that mode and says so.
+- **High contrast** mode (Settings ▸ Contrast): black and white backgrounds, stronger borders, and all text at WCAG AAA (7:1).
+- **Interface font** (Settings ▸ Font): Refine's Hanken Grotesk, your system font, or any installed font.
+- **Custom CSS**: Settings ▸ Custom CSS… creates `user_files/user.css` with examples and opens its folder. Its rules load after Refine's on every screen Refine styles (never on card content) and the file is kept when Refine updates.
+- Two optional card settings, off by default; your note type's own styling still wins:
+  - **Tidier typed answers and audio buttons**: a rounded type-in box, softer right/wrong colours that also work in dark mode (Anki keeps its light pastel blocks there), and replay buttons that follow the light/dark card background instead of a fixed white disc.
+  - **Reading comfort**: line spacing, a comfortable line length on wide windows, and Chinese and Korean fonts for text marked with `lang`.
+
+### Changed
+- The README now describes the four answer buttons shown by default since 0.3.3.
+
+### Development
+- `scripts/devenv.py` has a `26.11-pypi` target; contract fixtures for 26.11 are included.
+- The screenshot probe takes `REFINE_UI_CONFIG` (settings for the run) and `REFINE_UI_STEPS` (run only some steps), and captures a typed-answer card.
+- Lint settings live in `.flake8`; the code is clean and the lint check now fails on any new issue.
+
 ## [0.3.3] - 2026-12-20
 
 ### Added

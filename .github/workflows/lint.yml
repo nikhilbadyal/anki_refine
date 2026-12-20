@@ -27,7 +27,7 @@ jobs:
 
       - name: Lint with flake8
         run: |
-          # Fail on syntax errors and undefined names
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-          # Everything else is reported as a warning only
-          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=120 --statistics
+          # Settings in .flake8; the code is clean, so any new issue fails the check
+          flake8 . --count --show-source --statistics
+          # Complexity is reported as a warning only
+          flake8 . --count --exit-zero --max-complexity=10 --select=C901 --statistics

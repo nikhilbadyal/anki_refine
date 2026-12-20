@@ -168,10 +168,10 @@ class SidebarSurface(WebSurface):
             from aqt.qt import QColor
             from aqt.theme import theme_manager
 
-            from ..theme.tokens import tokens
+            from ..theme.tokens import opts, tokens
 
             cfg = ctx.config.get()
-            bg = tokens(theme_manager.night_mode, cfg["accent"], cfg["density"])["bg"]
+            bg = tokens(theme_manager.night_mode, **opts(cfg))["bg"]
             view.page().setBackgroundColor(QColor(bg))  # no grey flash while it loads
             mw.web.hide()
             view.show()

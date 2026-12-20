@@ -25,22 +25,28 @@ Refine is an add-on for Anki Desktop that gives the home screen, deck overview, 
 
 **Studying**
 - **Deck overview** with the counts, a Study Now button and a **Last 14 days** chart (correct vs. Again, reviews per day, percent correct).
-- **Answer bar** with tinted Again and Good buttons showing the interval inside. Only Again and Good are shown by default; keys 2 and 4 still answer Hard and Easy, and Settings brings all four back.
+- **Answer bar** with tinted Again, Hard, Good and Easy buttons showing the interval inside. Settings can show only Again and Good; keys 2 and 4 still answer Hard and Easy.
 - A one-line **session summary** when you finish a deck: cards, time, percent correct, tomorrow's load and your streak.
 - **Statistics open inside the main window**, next to the sidebar, instead of a separate window.
 
 **Everywhere**
-- Light and dark themes follow Anki's own theme setting. Eight accent colours, two densities, and smooth or reduced motion.
+- Light and dark themes follow Anki's own theme setting. Eight accent colours or **any custom colour** (adjusted automatically if text on it would be hard to read), two densities, and smooth or reduced motion.
+- **High contrast** mode: black and white backgrounds, stronger borders, and all text at WCAG AAA (7:1).
+- **Interface font**: Refine's Hanken Grotesk, your system font, or any installed font.
+- **Custom CSS**: put your own rules in `user.css` (Settings ▸ Custom CSS…). It loads after Refine's styles on every screen Refine styles and is kept when Refine updates.
 - Layouts adapt from a small window up to full screen on large monitors.
 - The card browser's table and sidebar, the top toolbar and Qt menus and scrollbars are restyled to match.
-- Optional, off by default: **Japanese reading polish** (a proper Japanese font for `lang="ja"` text, tidier furigana, furigana on hover).
+- Optional card polish, all off by default, and your note type's own styling always wins:
+  - **Japanese reading polish**: a proper Japanese font for `lang="ja"` text, tidier furigana, furigana on hover.
+  - **Typed answers and audio buttons**: a rounded type-in box, softer right/wrong colours that also suit dark mode, and replay buttons that follow the light/dark card background.
+  - **Reading comfort**: line spacing, a comfortable line length on wide windows, and proper Chinese and Korean fonts for text marked with `lang`.
 - Each screen can be switched off on its own, or all at once with the master switch. If one screen fails, Refine turns just that screen off, logs the error and leaves Anki working normally.
 
 **What Refine never touches:** your card templates and card content, scheduling, and your collection. Everything it shows is read from Anki's own data; nothing is written.
 
 ## Compatibility
 
-- Anki Desktop **25.09 to 26.09.3**. Other versions are blocked by the manifest or untested.
+- Anki Desktop **25.09 to 26.11**. Other versions are blocked by the manifest or untested.
 - Tested on Windows. macOS and Linux are untested; the add-on uses only Anki's public hooks and should work, but no promises.
 - Other add-ons that restyle the same screens may conflict. See Troubleshooting.
 
@@ -76,7 +82,7 @@ Method 2 assumes you installed from AnkiWeb (folder `1616260025`); if you used "
 
 ## Settings
 
-Open **Tools ▸ Refine ▸ Settings…** to choose the accent colour and density, switch screens and home panels on or off, and reset to defaults. Advanced users can edit the same values under **Tools ▸ Add-ons ▸ Refine ▸ Config**; every key is described there.
+Open **Tools ▸ Refine ▸ Settings…** to choose the accent colour (or a custom one), density, contrast and font, switch screens, home panels and the optional card polish on or off, open your custom CSS, and reset to defaults. Advanced users can edit the same values under **Tools ▸ Add-ons ▸ Refine ▸ Config**; every key is described there.
 
 ## Troubleshooting
 
@@ -109,7 +115,7 @@ Design and plan: [PLAN.md](PLAN.md). Milestone 0 verification: [docs/M0-REPORT.m
 Requirements: Python 3.10–3.13 on PATH (`py`), Git. An installed Anki is optional.
 
 ```sh
-py scripts/devenv.py venvs          # PyPI builds of Anki 25.09.5 and 26.09.3 in .venv/
+py scripts/devenv.py venvs          # PyPI builds of Anki 25.09.5, 26.09.3 and 26.11 in .venv/
 py scripts/devenv.py targets        # shows which Anki builds were found
 ```
 
@@ -122,7 +128,7 @@ py scripts/devenv.py run 26.09.3-installed --port 8080
 - Uses an isolated base folder `.anki-dev/<target>/`. Your normal profile is never opened, and a running Anki is left alone.
 - `addons21/refine` is a junction/symlink to `src/refine`. Edit, then restart Anki.
 - Webview DevTools: open `http://127.0.0.1:8080` in Chrome or Edge.
-- Targets: `26.09.3-installed` (official installer), `26.09.3-pypi`, `25.09.5-pypi`.
+- Targets: `26.11-pypi`, `26.09.3-installed` (official installer), `26.09.3-pypi`, `25.09.5-pypi`.
 
 ### Snapshots and contract tests
 

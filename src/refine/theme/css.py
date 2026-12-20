@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Dict
+from typing import Any, Dict
 
 from .tokens import tokens
 
@@ -31,18 +31,19 @@ def _decls(tok: Dict[str, str]) -> str:
     return "".join(parts)
 
 
-def root_css(accent: str, density: str) -> str:
-    light = _decls(tokens(False, accent, density))
-    dark = _decls(tokens(True, accent, density))
+def root_css(accent: str, density: str, **extra: Any) -> str:
+    """extra: contrast_mode, font (see tokens.tokens)."""
+    light = _decls(tokens(False, accent, density, **extra))
+    dark = _decls(tokens(True, accent, density, **extra))
     return ":root.refine{%s}\n:root.refine.night-mode{%s}" % (light, dark)
 
 
-def style_tag(accent: str, density: str) -> str:
-    return '<style id="%s">%s</style>' % (STYLE_ID, root_css(accent, density))
+def style_tag(accent: str, density: str, **extra: Any) -> str:
+    return '<style id="%s">%s</style>' % (STYLE_ID, root_css(accent, density, **extra))
 
 
-def live_update_js(accent: str, density: str) -> str:
-    css = json.dumps(root_css(accent, density)).replace("</", "<\\/")
+def live_update_js(accent: str, density: str, **extra: Any) -> str:
+    css = json.dumps(root_css(accent, density, **extra)).replace("</", "<\\/")
     return (
         "(function(){var s=document.getElementById(%s);"
         "if(!s){s=document.createElement('style');s.id=%s;"

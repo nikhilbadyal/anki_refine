@@ -1,0 +1,46 @@
+{
+  "port": 9231,
+  "version": {
+    "Browser": "Anki/3.13.18",
+    "Protocol-Version": "1.3",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) QtWebEngine/6.11.2 Chrome/140.0.0.0 Safari/537.36",
+    "V8-Version": "14.0.365.10",
+    "WebKit-Version": "537.36 (@aa324b3754009b927f7db643b2e837d6a5383b04)",
+    "webSocketDebuggerUrl": "ws://127.0.0.1:9231/devtools/browser/af392404-5fd7-4868-b758-6debc23dff9e"
+  },
+  "first_seen_after_s": 2.6,
+  "targets": [
+    {
+      "description": "",
+      "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@aa324b3754009b927f7db643b2e837d6a5383b04/inspector.html?ws=127.0.0.1:9231/devtools/page/569A06EEC43C866E2CAC84B596884196",
+      "faviconUrl": "http://127.0.0.1:58075/favicon.ico",
+      "id": "569A06EEC43C866E2CAC84B596884196",
+      "title": "bottom toolbar",
+      "type": "page",
+      "url": "http://127.0.0.1:58075/_anki/legacyPageData?id=4866925392",
+      "webSocketDebuggerUrl": "ws://127.0.0.1:9231/devtools/page/569A06EEC43C866E2CAC84B596884196"
+    },
+    {
+      "description": "",
+      "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@aa324b3754009b927f7db643b2e837d6a5383b04/inspector.html?ws=127.0.0.1:9231/devtools/page/8FAFDFB5DC1510BA8C87AED045CA9EC9",
+      "faviconUrl": "http://127.0.0.1:58075/favicon.ico",
+      "id": "8FAFDFB5DC1510BA8C87AED045CA9EC9",
+      "title": "main webview",
+      "type": "page",
+      "url": "http://127.0.0.1:58075/_anki/legacyPageData?id=4866923472",
+      "webSocketDebuggerUrl": "ws://127.0.0.1:9231/devtools/page/8FAFDFB5DC1510BA8C87AED045CA9EC9"
+    },
+    {
+      "description": "",
+      "devtoolsFrontendUrl": "https://chrome-devtools-frontend.appspot.com/serve_rev/@aa324b3754009b927f7db643b2e837d6a5383b04/inspector.html?ws=127.0.0.1:9231/devtools/page/A7B30C8F8822ECEC377025443EA60E1D",
+      "faviconUrl": "http://127.0.0.1:58075/favicon.ico",
+      "id": "A7B30C8F8822ECEC377025443EA60E1D",
+      "title": "top toolbar",
+      "type": "page",
+      "url": "http://127.0.0.1:58075/_anki/legacyPageData?id=4866486384",
+      "webSocketDebuggerUrl": "ws://127.0.0.1:9231/devtools/page/A7B30C8F8822ECEC377025443EA60E1D"
+    }
+  ],
+  "exit_code": 0,
+  "wall_seconds": 33.8
+}

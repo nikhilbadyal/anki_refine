@@ -27,3 +27,86 @@
 :where(html.rf-furigana-hover) :where(rt) { visibility: hidden; }
 :where(html.rf-furigana-hover) :where(ruby:hover, ruby:focus-within) :where(rt),
 :where(html.rf-furigana-hover) :where(#qa:has(#answer)) :where(rt) { visibility: visible; }
+
+/* ---------------------------------------------------------------------
+   Typed answers and audio buttons (cards.controls, opt-in).
+   Anki styles these itself (reviewer.css: #typeans, code#typeans,
+   .typeGood/.typeBad/.typeMissed, .replay-button svg ...). Each rule below
+   uses exactly the specificity of Anki's rule (the html class is inside
+   :where()), so it replaces Anki's look, while a note type's own rule for
+   the same element, which loads later, still wins. Colours come from Anki's
+   own variables, so light and dark mode both work. */
+
+:where(html.rf-cards-controls) input#typeans {
+  padding: 0.45em 0.7em;
+  border: 1px solid var(--border, #c8c8c8);
+  border-radius: 8px;
+  background: var(--canvas-elevated, #fff);
+  color: var(--fg, #1c1b19);
+  outline: none;
+  transition: border-color 120ms, box-shadow 120ms;
+}
+:where(html.rf-cards-controls) input#typeans:focus {
+  border-color: var(--border-focus, #2f6feb);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--border-focus, #2f6feb) 25%, transparent);
+}
+
+/* the comparison shown on the answer side */
+:where(html.rf-cards-controls) code#typeans {
+  display: inline-block;
+  padding: 0.5em 0.8em;
+  border-radius: 8px;
+  background: var(--canvas-inset, #f2f1ee);
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+}
+:where(html.rf-cards-controls) .typeGood,
+:where(html.rf-cards-controls) .typeBad,
+:where(html.rf-cards-controls) .typeMissed { border-radius: 3px; padding: 0 1px; }
+:where(html.rf-cards-controls) .typeGood { background: #CFF2DD; color: #0B3D22; }
+:where(html.rf-cards-controls) .typeBad {
+  background: #FFD6D1;
+  color: #5C0A00;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, #5C0A00 45%, transparent);
+}
+:where(html.rf-cards-controls) .typeMissed { background: #E6E4DE; color: #33322F; }
+/* dark mode: Anki keeps its light pastel blocks; these sit on the dark card */
+:where(html.rf-cards-controls) :where(.nightMode) .typeGood { background: #1F4D33; color: #D6F5E3; }
+:where(html.rf-cards-controls) :where(.nightMode) .typeBad { background: #5A2420; color: #FFDCD7; }
+:where(html.rf-cards-controls) :where(.nightMode) .typeMissed { background: #3A3936; color: #E6E4DE; }
+
+/* audio replay buttons: follow the card's light/dark canvas instead of a
+   fixed white disc */
+:where(html.rf-cards-controls) .replay-button svg circle {
+  fill: var(--canvas-elevated, #fff);
+  stroke: var(--border, #c8c8c8);
+  stroke-width: 2;
+  transition: fill 120ms;
+}
+:where(html.rf-cards-controls) .replay-button svg path { fill: var(--fg, #414141); }
+:where(html.rf-cards-controls) .replay-button:hover svg circle { fill: var(--canvas-inset, #f2f1ee); }
+:where(html.rf-cards-controls) .replay-button:focus-visible { outline: 2px solid var(--border-focus, #2f6feb); outline-offset: 2px; border-radius: 50%; }
+
+/* ---------------------------------------------------------------------
+   Reading comfort (cards.typography, opt-in). Zero specificity: any
+   font, size or spacing a note type sets still wins. Set on body (Anki's
+   .card), never on #qa, so a template's own .card line-height is kept. */
+:where(html.rf-cards-type body) {
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+/* a comfortable line length on wide windows; text-align is left to the template */
+:where(html.rf-cards-type) :where(#qa) { max-width: 46em; margin-inline: auto; }
+:where(html.rf-cards-type) :where(#qa p, #qa li) { text-wrap: pretty; }
+/* Chinese and Korean text the template marks with lang: a matching font
+   instead of whatever fallback the system picks */
+:where(html.rf-cards-type) :where(:lang(zh)) {
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+}
+:where(html.rf-cards-type) :where(:lang(zh-TW), :lang(zh-Hant)) {
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC", sans-serif;
+}
+:where(html.rf-cards-type) :where(:lang(ko)) {
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", sans-serif;
+}

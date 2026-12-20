@@ -1,0 +1,552 @@
+{
+  "errors": [],
+  "steps": {
+    "seed": {
+      "seconds": 0.71
+    },
+    "deck_browser": {
+      "seconds": 0.0
+    },
+    "engine_features": {
+      "seconds": 0.0
+    },
+    "web_exports": {
+      "seconds": 0.0
+    },
+    "toolbar_height": {
+      "seconds": 5.42
+    },
+    "overview": {
+      "seconds": 0.71
+    },
+    "review_question": {
+      "seconds": 0.72
+    },
+    "review_answer": {
+      "seconds": 0.71
+    },
+    "reviewer_refresh_paths": {
+      "seconds": 6.45
+    },
+    "answer_card": {
+      "seconds": 1.41
+    },
+    "day_cutoff": {
+      "seconds": 0.0
+    },
+    "deck_browser_after": {
+      "seconds": 0.71
+    },
+    "theme_toggle": {
+      "seconds": 3.06
+    }
+  },
+  "base_folder": "<repo>/.anki-dev/26.11-pypi",
+  "versions": {
+    "python": "3.13.18 (main, Oct 25 2026, 18:31:23) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "anki": "26.11",
+    "int_version": 261100,
+    "qt": "6.11.2",
+    "pyqt": "6.11.0",
+    "webengine": "6.11.2",
+    "chromium_from_qt": "140.0.7339.225",
+    "frozen_or_installed": false,
+    "executable": "<repo>/.venv/anki-26.11/bin/python"
+  },
+  "seed": {
+    "review_due": true,
+    "filtered": true,
+    "created": true
+  },
+  "snapshots": {
+    "deck_browser": {
+      "bytes": 3737,
+      "webview_height": 483,
+      "title": "main webview"
+    },
+    "deck_browser_bottom": {
+      "bytes": 1662,
+      "webview_height": 52,
+      "title": "bottom toolbar"
+    },
+    "toolbar": {
+      "bytes": 2141,
+      "webview_height": 35,
+      "title": "top toolbar"
+    },
+    "overview": {
+      "bytes": 2461,
+      "webview_height": 483,
+      "title": "main webview"
+    },
+    "overview_bottom": {
+      "bytes": 1667,
+      "webview_height": 52,
+      "title": "bottom toolbar"
+    },
+    "reviewer_question": {
+      "bytes": 1582,
+      "webview_height": 479,
+      "title": "main webview"
+    },
+    "reviewer_bottom_question": {
+      "bytes": 2239,
+      "webview_height": 56,
+      "title": "bottom toolbar"
+    },
+    "reviewer_answer": {
+      "bytes": 1610,
+      "webview_height": 479,
+      "title": "main webview"
+    },
+    "reviewer_bottom_answer": {
+      "bytes": 2627,
+      "webview_height": 56,
+      "title": "bottom toolbar"
+    },
+    "deck_browser_after_review": {
+      "bytes": 3743,
+      "webview_height": 483,
+      "title": "main webview"
+    },
+    "deck_browser_flipped_theme": {
+      "bytes": 3697,
+      "webview_height": 483,
+      "title": "main webview"
+    }
+  },
+  "engine": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) QtWebEngine/6.11.2 Chrome/140.0.0.0 Safari/537.36",
+    "chrome": "140.0.0.0",
+    "devicePixelRatio": 2,
+    "prefersReducedMotion": false,
+    "prefersDark": true,
+    "htmlClass": "night-mode",
+    "bodyClass": "isMac nightMode night_mode macos-dark-mode reduce-motion fancy",
+    "layer_applies": true,
+    "layer_loses_to_unlayered": true,
+    "CSSLayerBlockRule": true,
+    "nesting": true,
+    "supports": {
+      "where": true,
+      "is": true,
+      "has": true,
+      "focus_visible": true,
+      "color_mix": true,
+      "oklch": true,
+      "container_queries": true,
+      "mask_image": true,
+      "text_wrap_balance": true,
+      "ruby_position": true,
+      "scrollbar_gutter": true,
+      "accent_color": true
+    }
+  },
+  "refine_addon_folder": null,
+  "refine_module_loaded": false,
+  "web_exports": {
+    "error": "refine add-on folder not found"
+  },
+  "toolbar_height": {
+    "1_baseline": {
+      "offsetHeight": 488,
+      "scrollHeight": 488,
+      "innerHeight": 35,
+      "qt_widget_height": 35
+    },
+    "2_after_late_css": {
+      "offsetHeight": 520,
+      "scrollHeight": 520,
+      "innerHeight": 35,
+      "qt_widget_height": 35
+    },
+    "3_after_late_css_then_adjustHeightToFit": {
+      "offsetHeight": 488,
+      "scrollHeight": 488,
+      "innerHeight": 67,
+      "qt_widget_height": 67
+    },
+    "4_late_css_removed": {
+      "offsetHeight": 488,
+      "scrollHeight": 488,
+      "innerHeight": 35,
+      "qt_widget_height": 35
+    },
+    "5_render_time_css_via_draw": {
+      "offsetHeight": 520,
+      "scrollHeight": 520,
+      "innerHeight": 67,
+      "qt_widget_height": 67,
+      "content_hook_contexts": [
+        "TopToolbar"
+      ]
+    },
+    "6_restored_via_draw": {
+      "offsetHeight": 488,
+      "scrollHeight": 488,
+      "innerHeight": 35,
+      "qt_widget_height": 35,
+      "content_hook_contexts": [
+        "TopToolbar"
+      ]
+    }
+  },
+  "reviewer_refresh_paths": {
+    "js_live_style_injection": {
+      "before": {
+        "card_id": 1797759892608,
+        "reviewer_state": "answer",
+        "main_state": "review",
+        "content_hook_calls": 11,
+        "window_active": true
+      },
+      "after": {
+        "card_id": 1797759892608,
+        "reviewer_state": "answer",
+        "main_state": "review",
+        "content_hook_calls": 11,
+        "window_active": true
+      },
+      "main_computed_outline": "rgb(9, 8, 7)",
+      "bottom_computed_outline": "rgb(9, 8, 7)",
+      "content_hook_contexts": []
+    },
+    "reviewer.refresh_if_needed()": {
+      "before": {
+        "card_id": 1797759892608,
+        "reviewer_state": "answer",
+        "main_state": "review",
+        "content_hook_calls": 11,
+        "window_active": true
+      },
+      "after": {
+        "card_id": 1797759892608,
+        "reviewer_state": "answer",
+        "main_state": "review",
+        "content_hook_calls": 11,
+        "window_active": true
+      },
+      "content_hook_contexts": [],
+      "same_card": true
+    },
+    "mw.reset()": {
+      "before": {
+        "card_id": 1797759892608,
+        "reviewer_state": "answer",
+        "main_state": "review",
+        "content_hook_calls": 11,
+        "window_active": true
+      },
+      "after": {
+        "card_id": 1797759892608,
+        "reviewer_state": "question",
+        "main_state": "review",
+        "content_hook_calls": 11,
+        "window_active": true
+      },
+      "content_hook_contexts": [],
+      "same_card": true
+    },
+    "mw.moveToState(\"review\")": {
+      "before": {
+        "card_id": 1797759892608,
+        "reviewer_state": "answer",
+        "main_state": "review",
+        "content_hook_calls": 11,
+        "window_active": true
+      },
+      "after": {
+        "card_id": 1797759892608,
+        "reviewer_state": "question",
+        "main_state": "review",
+        "content_hook_calls": 13,
+        "window_active": false
+      },
+      "content_hook_contexts": [
+        "Reviewer",
+        "ReviewerBottomBar"
+      ],
+      "same_card": true
+    }
+  },
+  "revlog_before_answer": 1,
+  "day_cutoff": {
+    "now_epoch_s": 1797759915,
+    "day_cutoff": 1797805800,
+    "day_cutoff_type": "int",
+    "seconds_until_cutoff": 45884,
+    "day_cutoff_local_iso": "2026-12-21T04:00:00+05:30",
+    "sched_today_days_elapsed": 0,
+    "col_crt": 1797719400,
+    "days_crt_to_cutoff": 1.0,
+    "rollover_hour": 4,
+    "expected_next_rollover_epoch": 1797805800,
+    "matches_next_local_rollover": true,
+    "revlog_total": 2,
+    "revlog_since_cutoff_minus_1d": 2,
+    "revlog_time_ms_since_cutoff_minus_1d": 4036,
+    "studied_today_string": "Studied ⁨1⁩ card\n⁨in ⁨4.04⁩ seconds⁩ today\n(⁨4.04⁩s/card)",
+    "has_day_did_change_hook": true,
+    "after_rollover_change": {
+      "rollover_hour": 10,
+      "day_cutoff": 1797827400
+    },
+    "restored_day_cutoff": 1797805800
+  },
+  "theme_toggle": {
+    "original_theme": 0,
+    "start_night_mode": true,
+    "before": {
+      "night_mode": true,
+      "style_did_init_calls": 0,
+      "content_hook_calls": 15,
+      "main_classes": [
+        "night-mode",
+        "isMac nightMode night_mode macos-dark-mode reduce-motion fancy"
+      ],
+      "toolbar_classes": [
+        "night-mode",
+        "isMac nightMode night_mode macos-dark-mode reduce-motion fancy"
+      ]
+    },
+    "after_flip": {
+      "night_mode": false,
+      "style_did_init_calls": 1,
+      "content_hook_calls": 15,
+      "main_classes": [
+        "",
+        "isMac reduce-motion fancy"
+      ],
+      "toolbar_classes": [
+        "",
+        "isMac reduce-motion fancy"
+      ]
+    },
+    "after_restore": {
+      "night_mode": true,
+      "style_did_init_calls": 2,
+      "content_hook_calls": 15,
+      "main_classes": [
+        "night-mode",
+        "isMac reduce-motion fancy night_mode nightMode macos-dark-mode"
+      ],
+      "toolbar_classes": [
+        "night-mode",
+        "isMac reduce-motion fancy night_mode nightMode macos-dark-mode"
+      ]
+    }
+  },
+  "style_did_init_calls": [
+    {
+      "t": 26.926,
+      "before_main_window_did_init": false
+    },
+    {
+      "t": 28.45,
+      "before_main_window_did_init": false
+    }
+  ],
+  "content_hook_log": [
+    {
+      "t": 0.0,
+      "context": "TopToolbar"
+    },
+    {
+      "t": 0.105,
+      "context": "DeckBrowser"
+    },
+    {
+      "t": 0.106,
+      "context": "DeckBrowserBottomBar"
+    },
+    {
+      "t": 1.635,
+      "context": "DeckBrowser"
+    },
+    {
+      "t": 1.636,
+      "context": "DeckBrowserBottomBar"
+    },
+    {
+      "t": 7.559,
+      "context": "TopToolbar"
+    },
+    {
+      "t": 9.063,
+      "context": "TopToolbar"
+    },
+    {
+      "t": 11.271,
+      "context": "Overview"
+    },
+    {
+      "t": 11.273,
+      "context": "OverviewBottomBar"
+    },
+    {
+      "t": 12.686,
+      "context": "Reviewer"
+    },
+    {
+      "t": 12.688,
+      "context": "ReviewerBottomBar"
+    },
+    {
+      "t": 19.338,
+      "context": "Reviewer"
+    },
+    {
+      "t": 19.34,
+      "context": "ReviewerBottomBar"
+    },
+    {
+      "t": 25.493,
+      "context": "DeckBrowser"
+    },
+    {
+      "t": 25.494,
+      "context": "DeckBrowserBottomBar"
+    }
+  ],
+  "events": [
+    {
+      "t": 0.0,
+      "event": "hooks_registered"
+    },
+    {
+      "t": 0.068,
+      "event": "top_toolbar_did_redraw"
+    },
+    {
+      "t": 0.105,
+      "event": "profile_did_open"
+    },
+    {
+      "t": 0.107,
+      "event": "deck_browser_did_render"
+    },
+    {
+      "t": 0.107,
+      "event": "main_window_did_init"
+    },
+    {
+      "t": 1.63,
+      "event": "step",
+      "name": "seed"
+    },
+    {
+      "t": 1.636,
+      "event": "deck_browser_did_render"
+    },
+    {
+      "t": 3.039,
+      "event": "step",
+      "name": "deck_browser"
+    },
+    {
+      "t": 3.744,
+      "event": "step",
+      "name": "engine_features"
+    },
+    {
+      "t": 4.446,
+      "event": "step",
+      "name": "web_exports"
+    },
+    {
+      "t": 5.149,
+      "event": "step",
+      "name": "toolbar_height"
+    },
+    {
+      "t": 11.268,
+      "event": "step",
+      "name": "overview"
+    },
+    {
+      "t": 11.274,
+      "event": "overview_did_refresh"
+    },
+    {
+      "t": 12.683,
+      "event": "step",
+      "name": "review_question"
+    },
+    {
+      "t": 12.691,
+      "event": "reviewer_did_show_question"
+    },
+    {
+      "t": 14.1,
+      "event": "step",
+      "name": "review_answer"
+    },
+    {
+      "t": 14.105,
+      "event": "reviewer_did_show_answer"
+    },
+    {
+      "t": 15.515,
+      "event": "step",
+      "name": "reviewer_refresh_paths"
+    },
+    {
+      "t": 16.725,
+      "event": "reviewer_did_show_question"
+    },
+    {
+      "t": 18.632,
+      "event": "reviewer_did_show_answer"
+    },
+    {
+      "t": 19.342,
+      "event": "reviewer_did_show_question"
+    },
+    {
+      "t": 22.67,
+      "event": "step",
+      "name": "answer_card"
+    },
+    {
+      "t": 22.673,
+      "event": "reviewer_did_show_answer"
+    },
+    {
+      "t": 23.381,
+      "event": "reviewer_did_answer_card"
+    },
+    {
+      "t": 23.382,
+      "event": "reviewer_did_show_question"
+    },
+    {
+      "t": 24.784,
+      "event": "step",
+      "name": "day_cutoff"
+    },
+    {
+      "t": 25.489,
+      "event": "step",
+      "name": "deck_browser_after"
+    },
+    {
+      "t": 25.49,
+      "event": "top_toolbar_did_redraw"
+    },
+    {
+      "t": 25.495,
+      "event": "deck_browser_did_render"
+    },
+    {
+      "t": 26.899,
+      "event": "step",
+      "name": "theme_toggle"
+    },
+    {
+      "t": 30.658,
+      "event": "step",
+      "name": "finish"
+    }
+  ]
+}

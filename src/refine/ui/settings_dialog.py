@@ -7,6 +7,10 @@ from typing import Any, Dict, Optional
 from aqt.qt import (
     QButtonGroup,
     QCheckBox,
+    QColor,
+    QColorDialog,
+    QComboBox,
+    QFontDatabase,
     QDialog,
     QFont,
     QFrame,
@@ -25,6 +29,7 @@ from aqt.qt import (
 
 from ..config import DENSITIES, MAX_DAILY_GOAL, SURFACE_IDS
 from ..theme.palettes import ACCENTS
+from ..theme.tokens import FONT_SYSTEM, custom_accent_pair, is_custom_accent
 
 _dialog: Optional["_SettingsDialog"] = None
 _subscribed_configs: list = []  # config stores we already subscribed to
@@ -49,7 +54,7 @@ _HOME = (
     ("progress", "New cards progress"),
     ("leeches", "Leech warnings"),
 )
-_DENSITY_LABELS ={"comfortable": "Comfortable", "compact": "Compact"}
+_DENSITY_LABELS = {"comfortable": "Comfortable", "compact": "Compact"}
 
 
 def _night() -> bool:
@@ -190,6 +195,18 @@ class _SettingsDialog(QDialog):
             self._accent_group.addButton(btn)
             self._swatches[aid] = btn
             accent_row.addWidget(btn)
+        # any colour; tokens() nudges it until text on and around it stays readable
+        self._custom = QToolButton()
+        self._custom.setCheckable(True)
+        self._custom.setFixedSize(QSize(28, 28))
+        self._custom.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._custom.setText("+")
+        self._custom.setToolTip("Custom colour…")
+        self._custom.setAccessibleName("Custom accent colour")
+        self._custom.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self._custom.clicked.connect(self._safe(lambda _c=False: self._pick_custom()))
+        self._accent_group.addButton(self._custom)
+        accent_row.addWidget(self._custom)
         accent_row.addStretch(1)
         root.addLayout(accent_row)
 
@@ -209,7 +226,9 @@ class _SettingsDialog(QDialog):
         motion_row.setSpacing(12)
         motion_row.addWidget(self._row_label("Motion"))
         self._motion = {"smooth": QRadioButton("Smooth"), "reduced": QRadioButton("Reduced")}
-        self._motion["smooth"].setToolTip("Gentle fades between screens and on hover. Your system's reduced-motion setting still turns them off.")
+        self._motion["smooth"].setToolTip(
+            "Gentle fades between screens and on hover. Your system's reduced-motion setting still turns them off."
+        )
         motion_group = QButtonGroup(self)
         for value, rb in self._motion.items():
             motion_group.addButton(rb)
@@ -217,6 +236,43 @@ class _SettingsDialog(QDialog):
             motion_row.addWidget(rb)
         motion_row.addStretch(1)
         root.addLayout(motion_row)
+
+        contrast_row = QHBoxLayout()
+        contrast_row.setSpacing(12)
+        contrast_row.addWidget(self._row_label("Contrast"))
+        self._contrast = {"standard": QRadioButton("Standard"), "high": QRadioButton("High")}
+        self._contrast["high"].setToolTip(
+            "Black and white backgrounds, stronger borders, and all text at WCAG AAA (7:1)."
+        )
+        contrast_group = QButtonGroup(self)
+        for value, rb in self._contrast.items():
+            contrast_group.addButton(rb)
+            rb.toggled.connect(self._safe(lambda on, v=value: on and self._set("contrast", v)))
+            contrast_row.addWidget(rb)
+        contrast_row.addStretch(1)
+        root.addLayout(contrast_row)
+
+        font_row = QHBoxLayout()
+        font_row.setSpacing(12)
+        font_row.addWidget(self._row_label("Font"))
+        self._font = QComboBox()
+        self._font.setAccessibleName("Interface font")
+        self._font.setToolTip("Font for Refine's screens. Large numbers keep the serif; card content is never changed.")
+        self._font.addItem("Refine (Hanken Grotesk)", "")
+        self._font.addItem("System font", FONT_SYSTEM)
+        self._font.insertSeparator(2)
+        try:
+            for fam in QFontDatabase.families():
+                if not fam.startswith("."):  # macOS private system fonts
+                    self._font.addItem(fam, fam)
+        except Exception:
+            self.ctx.log.exception("listing fonts failed")
+        self._font.setMaxVisibleItems(18)
+        self._font.currentIndexChanged.connect(
+            self._safe(lambda i: self._set("font", self._font.itemData(i) or ""))
+        )
+        font_row.addWidget(self._font, 1)
+        root.addLayout(font_row)
         root.addWidget(self._rule())
 
         # Screens
@@ -274,7 +330,9 @@ class _SettingsDialog(QDialog):
             "select": QRadioButton("Selects it"),
             "overview": QRadioButton("Opens its overview"),
         }
-        self._click["select"].setToolTip("Stay on Home; the headline's Study button follows the selected deck. Double-click opens the overview.")
+        self._click["select"].setToolTip(
+            "Stay on Home; the headline's Study button follows the selected deck. Double-click opens the overview."
+        )
         self._click["overview"].setToolTip("Anki's usual behaviour.")
         click_group = QButtonGroup(self)
         for value, rb in self._click.items():
@@ -318,6 +376,17 @@ class _SettingsDialog(QDialog):
         furi_row.setContentsMargins(24, 0, 0, 0)
         furi_row.addWidget(self._furi)
         root.addLayout(furi_row)
+        self._controls = QCheckBox("Tidier typed answers and audio buttons")
+        self._controls.setToolTip(
+            "Rounded type-in box, softer right/wrong colours that also suit dark mode,\n"
+            "and replay buttons that follow the light/dark card background."
+        )
+        self._controls.toggled.connect(self._safe(lambda v: self._set("cards.controls", bool(v))))
+        root.addWidget(self._controls)
+        self._typography = QCheckBox("Reading comfort: line spacing, line length, Chinese/Korean fonts")
+        self._typography.setToolTip("Only where your note type sets nothing itself.")
+        self._typography.toggled.connect(self._safe(lambda v: self._set("cards.typography", bool(v))))
+        root.addWidget(self._typography)
 
         root.addStretch(1)
         outer.addWidget(self._rule())
@@ -331,6 +400,13 @@ class _SettingsDialog(QDialog):
         self._log_btn = QPushButton("Open log folder")
         self._log_btn.setAutoDefault(False)
         self._log_btn.clicked.connect(self._safe(self._on_open_logs))
+        self._css_btn = QPushButton("Custom CSS…")
+        self._css_btn.setAutoDefault(False)
+        self._css_btn.setToolTip(
+            "Opens the folder with user.css (created if missing). Its rules load after Refine's\n"
+            "on every screen Refine styles, and the file is kept when Refine updates."
+        )
+        self._css_btn.clicked.connect(self._safe(self._on_custom_css))
         self._close_btn = QPushButton("Close")
         self._close_btn.setDefault(True)
         # Inverted primary: text colour as background, window colour as text.
@@ -342,6 +418,7 @@ class _SettingsDialog(QDialog):
         self._close_btn.clicked.connect(self.close)
         foot.addWidget(self._reset_btn)
         foot.addWidget(self._log_btn)
+        foot.addWidget(self._css_btn)
         foot.addStretch(1)
         foot.addWidget(self._close_btn)
         foot.setContentsMargins(20, 12, 20, 16)
@@ -349,13 +426,16 @@ class _SettingsDialog(QDialog):
 
         chain = (
             list(self._swatches.values())
+            + [self._custom]
             + [self._density[d] for d in DENSITIES]
             + [self._motion["smooth"], self._motion["reduced"]]
+            + [self._contrast["standard"], self._contrast["high"], self._font]
             + [self._enabled]
             + [self._surface[s] for s in SURFACE_IDS]
             + [self._home[h] for h, _l in _HOME]
             + [self._goal, self._click["select"], self._click["overview"], self._ov_chart]
-            + [self._ease, self._two, self._ja, self._furi, self._reset_btn, self._log_btn, self._close_btn]
+            + [self._ease, self._two, self._ja, self._furi, self._controls, self._typography]
+            + [self._reset_btn, self._log_btn, self._css_btn, self._close_btn]
         )
         for a, b in zip(chain, chain[1:]):
             QDialog.setTabOrder(a, b)
@@ -377,6 +457,36 @@ class _SettingsDialog(QDialog):
         path.mkdir(parents=True, exist_ok=True)
         openFolder(str(path))
 
+    def _pick_custom(self) -> None:
+        cfg = self.ctx.config.get()
+        current = cfg.get("accent")
+        if is_custom_accent(current):
+            start = current
+        else:
+            acc = ACCENTS.get(current) or ACCENTS["jade"]
+            start = acc.dark if _night() else acc.light
+        color = QColorDialog.getColor(QColor(start), self, "Accent colour")
+        if not color.isValid():
+            self.sync(self.ctx.config.get())  # restore the checked swatch
+            return
+        hexc = color.name().upper()
+        self._set("accent", hexc)
+        light, dark = custom_accent_pair(hexc)
+        modes = [m for m, v in (("light", light), ("dark", dark)) if v != hexc]
+        if modes:
+            from aqt.utils import tooltip
+
+            tooltip("Adjusted in %s mode so text on and around it stays readable." % " and ".join(modes), parent=self)
+
+    def _on_custom_css(self) -> None:
+        from aqt.utils import openFolder, tooltip
+
+        from .. import assets
+
+        path = assets.ensure_user_css(self.ctx.user_files)
+        openFolder(str(path.parent))
+        tooltip("Edit user.css; changes show on the next screen change.", parent=self)
+
     def sync(self, cfg: dict) -> None:
         """Reflect config on the controls without writing back."""
         self._apply_theme(cfg)
@@ -385,6 +495,28 @@ class _SettingsDialog(QDialog):
             acc = cfg.get("accent")
             for aid, btn in self._swatches.items():
                 btn.setChecked(aid == acc)
+            custom = is_custom_accent(acc)
+            self._custom.setChecked(custom)
+            if custom:
+                light, dark = custom_accent_pair(acc)
+                self._custom.setText("")
+                self._custom.setStyleSheet(_swatch_style(dark if _night() else light))
+                self._custom.setToolTip("Custom colour %s… (click to change)" % acc)
+            else:
+                self._custom.setText("+")
+                self._custom.setStyleSheet(
+                    "QToolButton{border:2px dashed palette(mid);border-radius:14px;}"
+                    "QToolButton:focus{border:2px solid palette(highlight);}"
+                )
+                self._custom.setToolTip("Custom colour…")
+            for value, rb in self._contrast.items():
+                rb.setChecked(cfg.get("contrast", "standard") == value)
+            font = cfg.get("font", "") or ""
+            idx = self._font.findData(font)
+            if idx < 0:  # a font that is no longer installed: keep showing its name
+                self._font.addItem("%s (not installed)" % font, font)
+                idx = self._font.count() - 1
+            self._font.setCurrentIndex(idx)
             for did, rb in self._density.items():
                 rb.setChecked(did == cfg.get("density"))
             enabled = bool(cfg.get("enabled", True))
@@ -414,6 +546,10 @@ class _SettingsDialog(QDialog):
             self._furi.setChecked(bool(cards.get("furigana_hover", False)))
             self._ja.setEnabled(enabled)
             self._furi.setEnabled(enabled and bool(cards.get("japanese", False)))
+            self._controls.setChecked(bool(cards.get("controls", False)))
+            self._typography.setChecked(bool(cards.get("typography", False)))
+            self._controls.setEnabled(enabled)
+            self._typography.setEnabled(enabled)
         finally:
             self._syncing = False
 
@@ -422,22 +558,25 @@ class _SettingsDialog(QDialog):
         the design and previews accent changes live. Scoped to
         #RefineSettings; Anki's widgets elsewhere are untouched."""
         try:
-            from ..theme.tokens import tokens
+            from ..theme.tokens import opts, tokens
 
-            t = tokens(_night(), cfg.get("accent", "jade"), cfg.get("density", "comfortable"))
+            t = tokens(_night(), **opts(cfg))
             self.setStyleSheet(
                 "QDialog#RefineSettings, QDialog#RefineSettings QScrollArea,"
                 " QDialog#RefineSettings QScrollArea > QWidget > QWidget"
                 f" {{ background: {t['bg']}; color: {t['text']}; }}"
                 f" QDialog#RefineSettings QLabel {{ color: {t['text']}; }}"
                 f" QDialog#RefineSettings QLabel#RefineSection {{ color: {t['text-faint']}; }}"
-                f" QDialog#RefineSettings QCheckBox, QDialog#RefineSettings QRadioButton {{ color: {t['text']}; spacing: 8px; }}"
-                f" QDialog#RefineSettings QCheckBox::indicator:checked, QDialog#RefineSettings QRadioButton::indicator:checked"
+                " QDialog#RefineSettings QCheckBox, QDialog#RefineSettings QRadioButton"
+                f" {{ color: {t['text']}; spacing: 8px; }}"
+                " QDialog#RefineSettings QCheckBox::indicator:checked,"
+                " QDialog#RefineSettings QRadioButton::indicator:checked"
                 f" {{ background: {t['accent']}; border: 1px solid {t['accent']}; border-radius: 4px; }}"
                 f" QDialog#RefineSettings QRadioButton::indicator:checked {{ border-radius: 7px; }}"
                 f" QDialog#RefineSettings QCheckBox::indicator, QDialog#RefineSettings QRadioButton::indicator"
                 f" {{ width: 14px; height: 14px; }}"
-                f" QDialog#RefineSettings QCheckBox::indicator:unchecked, QDialog#RefineSettings QRadioButton::indicator:unchecked"
+                " QDialog#RefineSettings QCheckBox::indicator:unchecked,"
+                " QDialog#RefineSettings QRadioButton::indicator:unchecked"
                 f" {{ background: {t['surface']}; border: 1px solid {t['border-strong']}; border-radius: 4px; }}"
                 f" QDialog#RefineSettings QRadioButton::indicator:unchecked {{ border-radius: 7px; }}"
                 f" QDialog#RefineSettings QPushButton {{ background: {t['surface']}; color: {t['text']};"

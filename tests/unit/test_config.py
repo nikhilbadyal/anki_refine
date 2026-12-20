@@ -26,6 +26,14 @@ class NormalizeTests(unittest.TestCase):
         out = C.normalize({"zzz": 1, "surfaces": {"nope": True}, "home": {"q": 1}})
         self.assertEqual(out, C.DEFAULTS)
 
+    def test_custom_accent_contrast_font(self):
+        out = C.normalize({"accent": "#a1b2c3", "contrast": "high", "font": "Atkinson Hyperlegible"})
+        self.assertEqual((out["accent"], out["contrast"], out["font"]),
+                         ("#A1B2C3", "high", "Atkinson Hyperlegible"))
+        out = C.normalize({"accent": "#12345", "contrast": "max", "font": "x'; }"})
+        self.assertEqual((out["accent"], out["contrast"], out["font"]), ("jade", "standard", ""))
+        self.assertEqual(C.normalize({"font": "system"})["font"], "system")
+
     def test_bad_values(self):
         out = C.normalize({"accent": "pink", "density": 3, "enabled": "yes",
                            "surfaces": {"toolbar": "no", "reviewer": False},
@@ -144,15 +152,15 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(s.get(), C.DEFAULTS)
 
 
-
-
 class CardsSection(unittest.TestCase):
     def test_cards_default_off_and_normalized(self) -> None:
         from refine import config
 
-        self.assertEqual(config.normalize(None)["cards"], {"japanese": False, "furigana_hover": False})
-        got = config.normalize({"cards": {"japanese": True, "furigana_hover": "yes", "bogus": 1}})
-        self.assertEqual(got["cards"], {"japanese": True, "furigana_hover": False})
+        off = {"japanese": False, "furigana_hover": False, "controls": False, "typography": False}
+        # card content is untouched unless the user opts in
+        self.assertEqual(config.normalize(None)["cards"], off)
+        got = config.normalize({"cards": {"japanese": True, "furigana_hover": "yes", "controls": True, "bogus": 1}})
+        self.assertEqual(got["cards"], {**off, "japanese": True, "controls": True})
 
 
 class DailyGoal(unittest.TestCase):

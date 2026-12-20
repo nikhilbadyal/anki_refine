@@ -26,6 +26,7 @@ from .surfaces.reviewer import ReviewerSurface
 from .surfaces.sidebar import SidebarSurface
 from .surfaces.toolbar import ToolbarSurface
 from .theme import css as theme_css
+from .theme.tokens import opts as theme_opts
 
 BRIDGE_PREFIX = "refine:"
 # html classes the restricted card-content scope may carry
@@ -74,6 +75,7 @@ class Registry:
             except Exception:
                 self.ctx.log.exception("surface %s failed to install", s.id)
                 self.skipped[s.id] = "install failed"
+
     def active_surfaces(self) -> list[Surface]:
         return [s for s in self.surfaces if s.id not in self.skipped and not self.ctx.guard.is_disabled(s.id)]
 
@@ -114,14 +116,20 @@ class Registry:
             "<script>(function(){var d=document.documentElement;"
             f"d.classList.add.apply(d.classList,{json.dumps(classes)});"
             f"d.dataset.rfState={json.dumps(state)};}})();</script>"
-            + theme_css.style_tag(cfg["accent"], cfg["density"])
+            + theme_css.style_tag(**theme_opts(cfg))
         )
         files = ["fonts.css", "base.css"]
         for s in matched:
             files += [f for f in s.css if f not in files]
         # inlined: no extra requests to Anki's media server per page (assets.py)
         web_dir = self.ctx.addon_dir / "web"
-        web_content.head += head + assets.css(web_dir, base, files) + assets.script(web_dir)
+        web_content.head += (
+            head
+            + assets.css(web_dir, base, files)
+            # last, so the user's own rules win over Refine's
+            + assets.user_css(self.ctx.user_files)
+            + assets.script(web_dir)
+        )
         for s in matched:
             self.ctx.guard.wrap(s.id, s.contribute)(self.ctx, web_content, context, cfg)
 
@@ -172,7 +180,7 @@ class Registry:
         cfg = self.ctx.config.get()
         state = state or getattr(mw, "state", "")
         if cfg.get("enabled") and state != "review":
-            color = QColor(tokens(theme_manager.night_mode, cfg["accent"], cfg["density"])["bg"])
+            color = QColor(tokens(theme_manager.night_mode, **theme_opts(cfg))["bg"])
         else:
             from aqt import colors
 
@@ -186,7 +194,7 @@ class Registry:
         payload = json.dumps(
             {
                 "flags": self.flags(cfg),
-                "tokens": theme_css.root_css(cfg["accent"], cfg["density"]),
+                "tokens": theme_css.root_css(**theme_opts(cfg)),
                 "styleId": theme_css.STYLE_ID,
             }
         )

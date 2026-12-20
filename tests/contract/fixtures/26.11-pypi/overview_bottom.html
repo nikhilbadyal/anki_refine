@@ -1,0 +1,36 @@
+<html class="night-mode" dir="ltr" data-bs-theme="dark"><head>
+    <title>bottom toolbar</title>
+<base href="http://127.0.0.1:PORT/"><link rel="stylesheet" type="text/css" href="http://127.0.0.1:PORT/_anki/css/webview.css"><style>
+body { zoom: 1; background-color: var(--canvas); }
+html { font-family:"Helvetica"; }
+:root.system-font-size, :root.night-mode.system-font-size { font-size: 13.0px; --bs-body-font-size: 13.0px; --font-size: 13.0px; }
+
+button {
+    --canvas: #fff;
+    -webkit-appearance: none;
+    background: var(--canvas);
+    border-radius: var(--border-radius);
+    padding: 3px 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0px 1px 3px var(--border-subtle);
+    font-family: Helvetica
+}
+.night-mode button { --canvas: #606060; --fg: #eee; }
+
+:root { --canvas: #f5f5f5 }
+:root[class*=night-mode] { --canvas: #2c2c2c }
+</style><link rel="stylesheet" type="text/css" href="http://127.0.0.1:PORT/_anki/css/toolbar.css">
+<link rel="stylesheet" type="text/css" href="http://127.0.0.1:PORT/_anki/css/toolbar-bottom.css">
+</head>
+
+<body class="isMac nightMode night_mode macos-dark-mode reduce-motion fancy">
+<script src="http://127.0.0.1:PORT/_anki/js/webview.js"></script>
+<script src="http://127.0.0.1:PORT/_anki/js/vendor/jquery.min.js"></script>
+
+<center id="outer"><table width="100%" id="header"><tbody><tr><td align="center">
+
+<button title="Shortcut key: ⁨O⁩" onclick="pycmd(&quot;opts&quot;)">Options</button>
+<button title="Shortcut key: ⁨C⁩" onclick="pycmd(&quot;studymore&quot;)">Custom Study</button>
+<button title="" onclick="pycmd(&quot;description&quot;)">Description</button></td></tr></tbody></table></center>
+
+</body></html>

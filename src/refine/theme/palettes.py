@@ -66,3 +66,34 @@ STATE_DARK: Dict[str, str] = {
     "new": "#7AA9F5", "learn": "#F08A7A", "review": "#6FD3A0",
     "again": "#F08A7A", "hard": "#E8B04A", "good": "#6FD3A0", "easy": "#7AA9F5",
 }
+
+# High contrast: pure black/white canvases, solid borders, every text colour
+# at WCAG AAA (7:1) or better. State and accent colours are pushed to 7:1 by
+# tokens() rather than listed here, so custom accents get the same treatment.
+NEUTRAL_LIGHT_HC: Dict[str, str] = {
+    "bg": "#FFFFFF",
+    "surface": "#FFFFFF",
+    "surface-hover": "#EDEDED",
+    "surface-active": "#E0E0E0",
+    "surface-sunken": "#F3F3F3",
+    "border": "rgba(0, 0, 0, 0.38)",
+    "border-strong": "rgba(0, 0, 0, 0.62)",
+    "text": "#000000",
+    "text-muted": "#262626",
+    "text-faint": "#333333",
+    "overlay": "rgba(0, 0, 0, 0.06)",
+}
+
+NEUTRAL_DARK_HC: Dict[str, str] = {
+    "bg": "#000000",
+    "surface": "#0D0D0D",
+    "surface-hover": "#1C1C1C",
+    "surface-active": "#292929",
+    "surface-sunken": "#000000",
+    "border": "rgba(255, 255, 255, 0.4)",
+    "border-strong": "rgba(255, 255, 255, 0.65)",
+    "text": "#FFFFFF",
+    "text-muted": "#E6E6E6",
+    "text-faint": "#D4D4D4",
+    "overlay": "rgba(255, 255, 255, 0.08)",
+}

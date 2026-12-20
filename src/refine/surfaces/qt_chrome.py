@@ -30,7 +30,7 @@ class QtChromeSurface(Surface):
         self._set_app_sheet(ctx, None)
 
     def on_config(self, ctx: Any, cfg: dict, changed: frozenset) -> None:
-        if changed & {"enabled", "accent", "density", "surfaces.qt_chrome"} or not changed:
+        if changed & {"enabled", "accent", "density", "contrast", "surfaces.qt_chrome"} or not changed:
             self.apply(ctx)
 
     # -------------------------------------------------------------------
@@ -43,7 +43,7 @@ class QtChromeSurface(Surface):
         from aqt.theme import theme_manager
 
         cfg = ctx.config.get()
-        return qss.render(tokens.tokens(theme_manager.night_mode, cfg["accent"], cfg["density"]))
+        return qss.render(tokens.tokens(theme_manager.night_mode, **tokens.opts(cfg)))
 
     def _on_style(self, ctx: Any, buf: str) -> str:
         buf = qss.strip(buf)

@@ -3,6 +3,6 @@
   "name": "Refine",
   "conflicts": [],
   "min_point_version": 250900,
-  "max_point_version": 260903,
-  "human_version": "0.3.3"
+  "max_point_version": 261100,
+  "human_version": "0.4.0"
 }

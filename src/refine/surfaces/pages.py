@@ -17,11 +17,12 @@ from aqt import gui_hooks
 
 from .. import assets
 from ..theme import css as theme_css
+from ..theme.tokens import opts as theme_opts
+from .base import Surface
 
 
 def _strip_style(block: str) -> str:
     return block[block.index(">") + 1 : block.rindex("</style>")]
-from .base import Surface
 
 
 def inject_page(
@@ -45,8 +46,10 @@ def inject_page(
         "html": prepend_html,
         # inlined text (see assets.py): no extra requests, no flash of unstyled page
         "css": _strip_style(assets.css(ctx.addon_dir / "web", base, ["fonts.css", *css_files])),
+        # the user's own rules go last, after the tokens, so they win
+        "user": assets.user_css_text(ctx.user_files),
         "script": assets.text(ctx.addon_dir / "web", "js/refine.js"),
-        "tokens": theme_css.root_css(cfg["accent"], cfg["density"]),
+        "tokens": theme_css.root_css(**theme_opts(cfg)),
         "styleId": theme_css.STYLE_ID,
     }
     web.eval(
@@ -58,6 +61,8 @@ def inject_page(
         "var c=document.createElement('style');c.textContent=p.css;document.head.appendChild(c);"
         "var s=document.createElement('style');s.id=p.styleId;s.textContent=p.tokens;"
         "document.head.appendChild(s);"
+        "if(p.user&&!document.querySelector('style[data-refine-user]')){var u=document.createElement('style');"
+        "u.setAttribute('data-refine-user','');u.textContent=p.user;document.head.appendChild(u);}"
         "if(!window.rfApply){(0,eval)(p.script);}"
         "if(p.html&&!document.querySelector('.rf-shell')){document.body.insertAdjacentHTML('afterbegin',p.html);}"
         f"}})({json.dumps(payload)});"

@@ -1,0 +1,9 @@
+[flake8]
+max-line-length = 120
+# E203/W503 conflict with the slicing and line-break style used here
+extend-ignore = E203, W503
+exclude = .git, .venv, .anki-dev, out, dist, __pycache__
+# dev-only probes embed long JavaScript and report strings
+per-file-ignores =
+    devtools/*:E501
+    scripts/devenv.py:E501

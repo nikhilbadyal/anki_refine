@@ -8,7 +8,7 @@ Everything needed for the upload form at <https://ankiweb.net/shared/upload> (lo
 
 `dist/refine-<version>.ankiaddon`, built by `py scripts/build.py`. The archive has the files at its top level (no parent folder) and no `__pycache__`.
 
-AnkiWeb reads the supported Anki versions from `manifest.json` (`min_point_version` 250900 = 25.09, `max_point_version` 260903 = 26.09.3). After a new Anki release has been tested, raise `max_point_version` and upload again.
+AnkiWeb reads the supported Anki versions from `manifest.json` (`min_point_version` 250900 = 25.09, `max_point_version` 261100 = 26.11). After a new Anki release has been tested, raise `max_point_version` and upload again.
 
 ## Title
 
