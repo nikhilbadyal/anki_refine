@@ -2,6 +2,15 @@
 
 All notable changes to Refine are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/) (0.x = beta).
 
+## [0.3.3] - 2026-12-20
+
+### Added
+- **Activity panel on Home** now has weekday labels (Mon–Sun rows), month labels along the top, and two study stats: your average reviews per study day and the share of days you studied since your first review.
+- Every commit to `main` is built automatically; the newest build is on the GitHub "Latest (main)" pre-release, and its version shows the commit (for example `0.3.3+a583922`).
+
+### Changed
+- **The reviewer shows all four answer buttons** (Again, Hard, Good, Easy) by default, like stock Anki. The two-button mode (Again/Good) is still available in Refine's settings.
+
 ## [0.3.2] - 2026-10-27
 
 ### Fixed
